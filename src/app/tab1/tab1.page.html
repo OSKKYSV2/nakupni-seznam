@@ -1,0 +1,92 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-toolbar">
+    <ion-title>Nákupní seznam</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page">
+    @if (list.errorMessage()) {
+      <p class="error-banner" role="alert">{{ list.errorMessage() }}</p>
+    }
+
+    @if (!list.initialized()) {
+      <div class="empty-state" role="status">
+        <ion-spinner name="dots" aria-hidden="true"></ion-spinner>
+        <p class="muted">Načítám seznam…</p>
+      </div>
+    } @else if (list.items().length === 0) {
+      <div class="empty-state">
+        <span class="emoji" aria-hidden="true">🧺</span>
+        <h2>Seznam je prázdný</h2>
+        <p class="muted">Přidejte první věc, kterou je potřeba koupit.</p>
+        <ion-button (click)="goToAdd()">Přidat položku</ion-button>
+      </div>
+    } @else {
+      <section class="progress card" aria-label="Postup nákupu">
+        <div class="progress-text">
+          @if (openCount() === 0) {
+            <strong>Vše nakoupeno! 🎉</strong>
+            <span class="muted">Koupené položky můžete smazat.</span>
+          } @else {
+            <strong>Zbývá koupit {{ openLabel() }}</strong>
+            <span class="muted">{{ boughtCount() }} z {{ list.items().length }} už máte v košíku</span>
+          }
+        </div>
+        <span class="percent">{{ progress() }} %</span>
+        <div class="bar" aria-hidden="true">
+          <div class="bar-fill" [style.width.%]="progress()"></div>
+        </div>
+      </section>
+
+      <div class="segment" role="group" aria-label="Filtr položek">
+        @for (option of filters; track option.value) {
+          <button
+            type="button"
+            [class.active]="filter() === option.value"
+            [attr.aria-pressed]="filter() === option.value"
+            (click)="filter.set(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+
+      @for (group of groups(); track group.category) {
+        <section class="group">
+          <h2 class="group-title">
+            <span class="group-icon" aria-hidden="true">{{ icon(group.category) }}</span>
+            {{ group.category }}
+            <span class="count">{{ group.items.length }}</span>
+          </h2>
+          <div class="card list-card">
+            @for (item of group.items; track item.id) {
+              <app-shopping-item
+                [item]="item"
+                (toggled)="toggle(item, $event)"
+                (quantityChanged)="changeQuantity(item, $event)"
+                (removed)="remove(item)"
+              ></app-shopping-item>
+            }
+          </div>
+        </section>
+      } @empty {
+        <p class="empty-state muted">
+          {{ filter() === 'bought' ? 'Zatím nic není koupené.' : 'Všechno je koupené. 🎉' }}
+        </p>
+      }
+
+      @if (boughtCount() > 0) {
+        <ion-button class="clear-button" expand="block" fill="clear" color="danger" (click)="removeBought()">
+          Smazat koupené ({{ boughtCount() }})
+        </ion-button>
+      }
+    }
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button aria-label="Přidat položku" (click)="goToAdd()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
