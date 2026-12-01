@@ -27,17 +27,22 @@ export function groupByCategory(items: ShoppingItem[]): CategoryGroup[] {
   for (const category of CATEGORIES) {
     const inCategory = items.filter((item) => item.category === category);
     if (inCategory.length > 0) {
-      groups.push({ category, items: inCategory });
+      groups.push({ category, items: openFirst(inCategory) });
     }
   }
 
   // Neznámou kategorii (např. ze starší verze aplikace) zařadíme na konec.
   const unknown = items.filter((item) => !CATEGORIES.includes(item.category));
   if (unknown.length > 0) {
-    groups.push({ category: 'Bez kategorie', items: unknown });
+    groups.push({ category: 'Bez kategorie', items: openFirst(unknown) });
   }
 
   return groups;
+}
+
+// Nekoupené položky dá nahoru, koupené dolů; jinak pořadí zachová.
+export function openFirst(items: ShoppingItem[]): ShoppingItem[] {
+  return [...items].sort((a, b) => Number(a.bought) - Number(b.bought));
 }
 
 export function countOpen(items: ShoppingItem[]): number {

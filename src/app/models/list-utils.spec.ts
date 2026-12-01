@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { countOpen, filterItems, groupByCategory } from './list-utils';
+import { countOpen, filterItems, groupByCategory, openFirst } from './list-utils';
 import type { ShoppingItem } from './shopping-item';
 
 function item(id: string, category: string, bought = false): ShoppingItem {
@@ -46,6 +46,21 @@ describe('list-utils', () => {
     const groups = groupByCategory([odd, milk]);
 
     expect(groups.at(-1)).toEqual({ category: 'Bez kategorie', items: [odd] });
+  });
+
+  it('should put items to buy before bought ones and keep their order', () => {
+    const butter = item('maslo', 'Mléčné výrobky', true);
+    const cheese = item('syr', 'Mléčné výrobky');
+
+    expect(openFirst([butter, milk, cheese])).toEqual([milk, cheese, butter]);
+  });
+
+  it('should sort items to buy first inside each category', () => {
+    const butter = item('maslo', 'Mléčné výrobky', true);
+
+    const groups = groupByCategory([butter, milk]);
+
+    expect(groups[0].items).toEqual([milk, butter]);
   });
 
   it('should count items that are not bought yet', () => {
